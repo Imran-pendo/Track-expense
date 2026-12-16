@@ -40,7 +40,7 @@ export function TransactionFiltersBar({ filters, categories, onChange }: Transac
     <div className="flex flex-wrap gap-2 items-center">
       <div className="relative flex-1 min-w-[180px]">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
-        <Input
+        <Input data-novus-id="transactions-search-transactions"
           placeholder="Search transactions..."
           value={filters.search}
           onChange={(e) => onChange({ ...filters, search: e.target.value })}
@@ -82,7 +82,7 @@ export function TransactionFiltersBar({ filters, categories, onChange }: Transac
         </SelectContent>
       </Select>
 
-      <Input
+      <Input data-novus-id="transactions-filter-transactions-by-month"
         type="month"
         value={filters.month}
         onChange={(e) => onChange({ ...filters, month: e.target.value })}
@@ -90,7 +90,7 @@ export function TransactionFiltersBar({ filters, categories, onChange }: Transac
       />
 
       {hasActiveFilters && (
-        <Button variant="ghost" size="icon" onClick={reset} aria-label="Clear filters">
+        <Button data-novus-id="transactions-clear-transaction-filters" variant="ghost" size="icon" onClick={reset} aria-label="Clear filters">
           <X className="size-4" />
         </Button>
       )}

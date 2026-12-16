@@ -103,7 +103,7 @@ export function AttachmentManager({ manager }: AttachmentManagerProps) {
                   item.isStaged && "border-dashed"
                 )}
               >
-                <button
+                <button data-novus-id="transactions-view-receipt"
                   type="button"
                   onClick={() => handleOpen(item)}
                   className="block size-16 overflow-hidden"
@@ -125,7 +125,7 @@ export function AttachmentManager({ manager }: AttachmentManagerProps) {
                     </span>
                   )}
                 </button>
-                <button
+                <button data-novus-id="transactions-remove-receipt"
                   type="button"
                   onClick={() => handleRemove(item)}
                   className="absolute -top-1.5 -right-1.5 size-4 bg-background border border-border flex items-center justify-center text-muted-foreground hover:text-destructive transition-colors"
@@ -151,7 +151,7 @@ export function AttachmentManager({ manager }: AttachmentManagerProps) {
         }}
       />
       {manager.totalCount < MAX_FILES_PER_TRANSACTION && (
-        <Button
+        <Button data-novus-id="transactions-attach-receipt"
           type="button"
           variant="outline"
           size="sm"

@@ -89,12 +89,12 @@ export function BotPage() {
 
           <div className="flex gap-2">
             {!isRunning ? (
-              <Button onClick={handleRun} size="sm" className="gap-1.5">
+              <Button data-novus-id="usage-bot-run-usage-bot" onClick={handleRun} size="sm" className="gap-1.5">
                 <Play className="h-3.5 w-3.5" />
                 Run Bot
               </Button>
             ) : (
-              <Button onClick={handleStop} size="sm" variant="destructive" className="gap-1.5">
+              <Button data-novus-id="usage-bot-stop-usage-bot" onClick={handleStop} size="sm" variant="destructive" className="gap-1.5">
                 <Square className="h-3.5 w-3.5" />
                 Stop
               </Button>

@@ -89,7 +89,7 @@ export function GoalsPage() {
     <AppLayout
       title="Goals"
       actions={
-        <Button onClick={() => setShowForm(true)} size="sm">
+        <Button data-novus-id="goals-open-new-goal-dialog" onClick={() => setShowForm(true)} size="sm">
           <Plus data-icon="inline-start" />
           New Goal
         </Button>
@@ -112,7 +112,7 @@ export function GoalsPage() {
               Create a goal like &ldquo;Vacation: $2,000&rdquo;, add money toward it, and track your
               projected completion date.
             </p>
-            <Button size="sm" className="mt-2" onClick={() => setShowForm(true)}>
+            <Button data-novus-id="goals-create-your-first-goal-from-empty-state" size="sm" className="mt-2" onClick={() => setShowForm(true)}>
               <Plus data-icon="inline-start" />
               Create your first goal
             </Button>

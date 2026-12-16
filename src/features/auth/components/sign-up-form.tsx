@@ -93,7 +93,7 @@ export function SignUpForm({ onSubmit }: SignUpFormProps) {
         )}
       </div>
 
-      <Button type="submit" className="w-full" disabled={isSubmitting}>
+      <Button data-novus-id="create-account-submit-create-account" type="submit" className="w-full" disabled={isSubmitting}>
         {isSubmitting && <Loader2 data-icon="inline-start" className="animate-spin" />}
         Create account
       </Button>

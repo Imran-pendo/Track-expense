@@ -54,7 +54,7 @@ export function QuickAddPalette({ open, onOpenChange }: QuickAddPaletteProps) {
         </div>
 
         <div className="p-4 flex flex-col gap-3">
-          <Input
+          <Input data-novus-id="global-enter-a-quick-add-transaction"
             autoFocus
             value={quickAdd.input}
             onChange={(e) => quickAdd.setInput(e.target.value)}
@@ -125,7 +125,7 @@ export function QuickAddPalette({ open, onOpenChange }: QuickAddPaletteProps) {
                   {chipCategories.map((c) => {
                     const isSelected = effectiveCategory?.id === c.id;
                     return (
-                      <button
+                      <button data-novus-id="global-override-quick-add-category"
                         key={c.id}
                         type="button"
                         onClick={() =>

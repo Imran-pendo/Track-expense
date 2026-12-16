@@ -33,11 +33,11 @@ export function GoalCard({ goal, currency, locale, index, onContribute, onEdit, 
           </span>
         </div>
         <div className="flex items-center gap-0.5 shrink-0">
-          <Button variant="ghost" size="icon" className="size-7" onClick={() => onEdit(goal)}>
+          <Button data-novus-id="goals-edit-goal-from-card" variant="ghost" size="icon" className="size-7" onClick={() => onEdit(goal)}>
             <Pencil className="size-3" />
             <span className="sr-only">Edit goal</span>
           </Button>
-          <Button
+          <Button data-novus-id="goals-delete-goal-from-card"
             variant="ghost"
             size="icon"
             className="size-7 text-destructive hover:text-destructive"
@@ -109,7 +109,7 @@ export function GoalCard({ goal, currency, locale, index, onContribute, onEdit, 
           )}
         </div>
 
-        <Button size="sm" variant="outline" className="w-full" onClick={() => onContribute(goal)}>
+        <Button data-novus-id="goals-add-money-to-goal" size="sm" variant="outline" className="w-full" onClick={() => onContribute(goal)}>
           <Plus data-icon="inline-start" />
           Add money
         </Button>

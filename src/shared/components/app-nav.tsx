@@ -76,7 +76,7 @@ export function AppNav() {
               {user?.displayName}
             </span>
           </div>
-          <button
+          <button data-novus-id="global-sign-out-from-top-navigation"
             onClick={signOut}
             className="font-mono text-[10px] text-muted-foreground hover:text-foreground transition-colors duration-150 ease-out flex items-center gap-1.5 btn-press"
             aria-label="Sign out"
