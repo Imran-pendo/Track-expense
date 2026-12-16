@@ -1,10 +1,37 @@
+import { useEffect } from "react";
 import { CalendarClock, Check, Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { BpBox } from "@/shared/components/bp-box";
 import { formatCurrency, formatDate } from "@/lib/format";
+import { trackEvent } from "@/lib/analytics";
 import { projectGoal } from "../lib/goal-projection";
 import type { Goal } from "@/types";
+
+// "Goal reached" is a one-time milestone per goal. Reported goal ids persist in
+// localStorage so the event doesn't repeat when the card remounts or on reload.
+const GOAL_REACHED_STORAGE_KEY = "pendo:goal-reached-tracked";
+const reportedGoalIds = new Set<string>();
+
+function loadReportedGoalIds(): void {
+  try {
+    const stored = JSON.parse(localStorage.getItem(GOAL_REACHED_STORAGE_KEY) ?? "[]");
+    if (Array.isArray(stored)) stored.forEach((id) => typeof id === "string" && reportedGoalIds.add(id));
+  } catch {
+    // Ignore unreadable storage; the module-level Set still dedupes this session.
+  }
+}
+
+loadReportedGoalIds();
+
+function markGoalReported(goalId: string): void {
+  reportedGoalIds.add(goalId);
+  try {
+    localStorage.setItem(GOAL_REACHED_STORAGE_KEY, JSON.stringify([...reportedGoalIds]));
+  } catch {
+    // Ignore storage failures.
+  }
+}
 
 interface GoalCardProps {
   goal: Goal;
@@ -19,6 +46,19 @@ interface GoalCardProps {
 export function GoalCard({ goal, currency, locale, index, onContribute, onEdit, onDelete }: GoalCardProps) {
   const projection = projectGoal(goal);
   const percent = Math.min(Math.round(projection.ratio * 100), 100);
+  const isComplete = projection.isComplete;
+  const contributionCount = goal.contributions.length;
+
+  useEffect(() => {
+    if (!isComplete || reportedGoalIds.has(goal.id)) return;
+    markGoalReported(goal.id);
+    // Contributions add up to the target and the card shows Goal reached.
+    trackEvent("Goal reached", {
+      target_amount: goal.targetAmount,
+      contribution_count: contributionCount,
+      has_deadline: !!goal.deadline,
+    });
+  }, [isComplete, goal.id, goal.targetAmount, goal.deadline, contributionCount]);
 
   return (
     <BpBox

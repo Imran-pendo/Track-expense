@@ -6,17 +6,21 @@ import {
   updateTransaction,
 } from "@/lib/db/repositories/transactions.repo";
 import { toast } from "sonner";
+import { trackEvent } from "@/lib/analytics";
 import { getCategoriesByWorkspaceId } from "@/lib/db/repositories/categories.repo";
 import { getBudgetsByWorkspaceId } from "@/lib/db/repositories/budgets.repo";
 import { checkBudgetThresholds } from "@/features/budgets/lib/budget-alerts";
 import { useDataChanged } from "@/shared/lib/data-events";
 import type { Category, Transaction } from "@/types";
 
+export type BudgetAlertSource = "transaction_added" | "transaction_updated" | "quick_add";
+
 export async function notifyBudgetThreshold(
   workspaceId: string,
   tx: Pick<Transaction, "type" | "categoryId" | "amount" | "date">,
   priorTransactions: Transaction[],
-  categories: Category[]
+  categories: Category[],
+  source: BudgetAlertSource
 ): Promise<void> {
   if (tx.type !== "expense") return;
   const budgets = await getBudgetsByWorkspaceId(workspaceId);
@@ -24,6 +28,14 @@ export async function notifyBudgetThreshold(
   if (!alert) return;
   const categoryName = categories.find((c) => c.id === alert.categoryId)?.name ?? "Category";
   const percent = Math.round((alert.spent / alert.monthlyLimit) * 100);
+  // An expense pushed a category past 80% or 100% of its monthly limit.
+  trackEvent("Budget alert triggered", {
+    alert_level: alert.level,
+    percent_of_limit: percent,
+    category_name: categoryName,
+    monthly_limit: alert.monthlyLimit,
+    source,
+  });
   if (alert.level === "over") {
     toast.error(`Budget exceeded: ${categoryName} is at ${percent}% of its monthly limit`);
   } else {
@@ -66,6 +78,7 @@ export function useTransactions(workspaceId: string): UseTransactionsReturn {
   }, [workspaceId]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- existing load-on-mount pattern
     reload();
   }, [reload]);
 
@@ -87,7 +100,13 @@ export function useTransactions(workspaceId: string): UseTransactionsReturn {
       const now = new Date().toISOString();
       const full: Transaction = { ...tx, id: crypto.randomUUID(), createdAt: now, updatedAt: now };
       await createTransaction(full);
-      await notifyBudgetThreshold(workspaceId, full, transactions, categories);
+      trackEvent("Transaction added", {
+        transaction_type: full.type,
+        amount: full.amount,
+        category_name: categories.find((c) => c.id === full.categoryId)?.name ?? "Uncategorized",
+        is_recurring: full.isRecurring,
+      });
+      await notifyBudgetThreshold(workspaceId, full, transactions, categories, "transaction_added");
       await reload();
       return full;
     },
@@ -98,9 +117,18 @@ export function useTransactions(workspaceId: string): UseTransactionsReturn {
     async (tx: Transaction) => {
       const updated: Transaction = { ...tx, updatedAt: new Date().toISOString() };
       await updateTransaction(updated);
+      const previous = transactions.find((t) => t.id === tx.id);
+      trackEvent("Transaction updated", {
+        transaction_type: updated.type,
+        amount: updated.amount,
+        category_name: categories.find((c) => c.id === updated.categoryId)?.name ?? "Uncategorized",
+        is_recurring: updated.isRecurring,
+        amount_changed: previous ? previous.amount !== updated.amount : false,
+        category_changed: previous ? previous.categoryId !== updated.categoryId : false,
+      });
       // Exclude the pre-edit version so the threshold check sees the change.
       const priorWithoutTx = transactions.filter((t) => t.id !== tx.id);
-      await notifyBudgetThreshold(workspaceId, updated, priorWithoutTx, categories);
+      await notifyBudgetThreshold(workspaceId, updated, priorWithoutTx, categories, "transaction_updated");
       await reload();
     },
     [workspaceId, transactions, categories, reload]
@@ -108,10 +136,15 @@ export function useTransactions(workspaceId: string): UseTransactionsReturn {
 
   const removeTransaction = useCallback(
     async (id: string) => {
+      const removed = transactions.find((t) => t.id === id);
       await deleteTransaction(id);
+      trackEvent("Transaction deleted", {
+        transaction_type: removed?.type ?? "unknown",
+        amount: removed?.amount ?? 0,
+      });
       await reload();
     },
-    [reload]
+    [transactions, reload]
   );
 
   return {

@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { BpBox } from "@/shared/components/bp-box";
+import { trackEvent } from "@/lib/analytics";
 import { createWorkspace } from "@/lib/db/repositories/workspaces.repo";
 import { seedDefaultCategories } from "@/lib/db/repositories/categories.repo";
 import { useAuthContext } from "@/features/auth/hooks/auth-context";
@@ -24,6 +25,8 @@ export function WorkspaceSetupPage() {
       };
       await createWorkspace(workspace);
       await seedDefaultCategories(workspace.id);
+      // First workspace saved with default categories, completing onboarding.
+      trackEvent("Workspace created", { currency: workspace.currency, locale: workspace.locale });
       setActiveWorkspace(workspace);
       navigate("/", { replace: true });
     } catch (err) {

@@ -7,6 +7,7 @@ import {
   updateGoal,
 } from "@/lib/db/repositories/goals.repo";
 import { useDataChanged } from "@/shared/lib/data-events";
+import { trackEvent } from "@/lib/analytics";
 import type { Goal, GoalContribution } from "@/types";
 
 export interface UseGoalsReturn {
@@ -33,6 +34,7 @@ export function useGoals(workspaceId: string): UseGoalsReturn {
   }, [workspaceId]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- existing load-on-mount pattern
     reload();
   }, [reload]);
 
@@ -48,6 +50,7 @@ export function useGoals(workspaceId: string): UseGoalsReturn {
         createdAt: now,
         updatedAt: now,
       });
+      trackEvent("Goal created", { target_amount: goal.targetAmount, has_deadline: !!goal.deadline });
       await reload();
     },
     [reload]
@@ -56,6 +59,7 @@ export function useGoals(workspaceId: string): UseGoalsReturn {
   const editGoal = useCallback(
     async (goal: Goal) => {
       await updateGoal(goal);
+      trackEvent("Goal updated", { target_amount: goal.targetAmount, has_deadline: !!goal.deadline });
       await reload();
     },
     [reload]
@@ -63,15 +67,23 @@ export function useGoals(workspaceId: string): UseGoalsReturn {
 
   const removeGoal = useCallback(
     async (id: string) => {
+      const removed = goals.find((g) => g.id === id);
       await deleteGoal(id);
+      // A savings goal and its contribution history are removed.
+      trackEvent("Goal deleted", {
+        target_amount: removed?.targetAmount ?? 0,
+        contribution_count: removed?.contributions.length ?? 0,
+      });
       await reload();
     },
-    [reload]
+    [goals, reload]
   );
 
   const contribute = useCallback(
     async (goalId: string, contribution: Omit<GoalContribution, "id">) => {
       await addContribution(goalId, { ...contribution, id: crypto.randomUUID() });
+      // Money is recorded toward a savings goal.
+      trackEvent("Contribution added", { amount: contribution.amount, has_note: !!contribution.note });
       await reload();
     },
     [reload]

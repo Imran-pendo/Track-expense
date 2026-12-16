@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { trackEvent } from "@/lib/analytics";
 import { hashPassword, verifyPassword } from "@/lib/crypto";
 import { getDB } from "@/lib/db/client";
 import { createUser, getUserByUsername } from "@/lib/db/repositories/users.repo";
@@ -56,6 +57,7 @@ export function useAuth(): AuthState & AuthActions {
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- existing load-on-mount pattern
     loadSession();
   }, [loadSession]);
 
@@ -85,6 +87,8 @@ export function useAuth(): AuthState & AuthActions {
     setUser(newUser);
     const session: Session = { userId: newUser.id, workspaceId: "" };
     saveSession(session);
+    // A new local account is stored after sign-up succeeds.
+    trackEvent("Account created");
   }, []);
 
   const signIn = useCallback(async (username: string, password: string) => {
@@ -104,6 +108,8 @@ export function useAuth(): AuthState & AuthActions {
       workspaceId: activeWorkspace?.id ?? "",
     };
     saveSession(session);
+    // Credentials are verified and a session starts.
+    trackEvent("Signed in", { has_workspace: !!activeWorkspace });
   }, []);
 
   const signOut = useCallback(() => {
