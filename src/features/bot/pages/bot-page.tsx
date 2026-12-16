@@ -1,6 +1,7 @@
 import { useState, useRef, useCallback } from "react";
 import { runBot, type BotProgress, type BotConfig } from "../lib/bot-runner";
 import { AbortError } from "../lib/dom-helpers";
+import { trackEvent } from "@/lib/analytics";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -31,6 +32,8 @@ export function BotPage() {
 
     try {
       await runBot(iframeRef.current, config, appendLog, abortRef);
+      // The bot run finished all of its actions.
+      trackEvent("Usage bot run completed", { total_actions: totalActions });
       setRunState("done");
     } catch (err) {
       if (err instanceof AbortError) {

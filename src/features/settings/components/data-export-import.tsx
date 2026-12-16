@@ -8,6 +8,7 @@ import { getCategoriesByWorkspaceId } from "@/lib/db/repositories/categories.rep
 import { getGoalsByWorkspaceId, createGoal } from "@/lib/db/repositories/goals.repo";
 import { getBudgetsByWorkspaceId, upsertBudget } from "@/lib/db/repositories/budgets.repo";
 import { useAuthContext } from "@/features/auth/hooks/auth-context";
+import { trackEvent } from "@/lib/analytics";
 import type { Budget, Goal, Transaction } from "@/types";
 
 export function DataExportImport() {
@@ -30,6 +31,12 @@ export function DataExportImport() {
       const data = { workspace, transactions, categories, goals, budgets, exportedAt: new Date().toISOString() };
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
       downloadBlob(blob, `expense-tracker-export-${new Date().toISOString().slice(0, 10)}.json`);
+      trackEvent("Data exported as JSON", {
+        transaction_count: transactions.length,
+        category_count: categories.length,
+        goal_count: goals.length,
+        budget_count: budgets.length,
+      });
       toast.success("Exported successfully");
     } catch {
       toast.error("Export failed");
@@ -61,6 +68,7 @@ export function DataExportImport() {
       const csv = [header.join(","), ...rows.map((r) => r.join(","))].join("\n");
       const blob = new Blob([csv], { type: "text/csv" });
       downloadBlob(blob, `transactions-${new Date().toISOString().slice(0, 10)}.csv`);
+      trackEvent("Transactions exported as CSV", { transaction_count: transactions.length });
       toast.success("CSV exported successfully");
     } catch {
       toast.error("CSV export failed");
@@ -99,6 +107,8 @@ export function DataExportImport() {
 
       // Optional sections from newer exports; older files simply lack them.
       let extras = 0;
+      let goalsImported = 0;
+      let budgetsImported = 0;
       if (Array.isArray(data.goals)) {
         for (const goal of data.goals) {
           await createGoal({
@@ -108,14 +118,22 @@ export function DataExportImport() {
             contributions: (goal.contributions ?? []).map((c) => ({ ...c, id: crypto.randomUUID() })),
           });
           extras++;
+          goalsImported++;
         }
       }
       if (Array.isArray(data.budgets)) {
         for (const budget of data.budgets) {
           await upsertBudget({ ...budget, id: crypto.randomUUID(), workspaceId: workspace.id });
           extras++;
+          budgetsImported++;
         }
       }
+
+      trackEvent("Data imported", {
+        transactions_imported: imported,
+        goals_imported: goalsImported,
+        budgets_imported: budgetsImported,
+      });
 
       toast.success(
         `Imported ${imported} transaction${imported !== 1 ? "s" : ""}${

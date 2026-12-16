@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
+import { trackEvent } from "@/lib/analytics";
 import { createTransaction, getTransactionsByWorkspaceId } from "@/lib/db/repositories/transactions.repo";
 import { getCategoriesByWorkspaceId } from "@/lib/db/repositories/categories.repo";
 import { notifyBudgetThreshold } from "@/features/transactions/hooks/use-transactions";
@@ -32,6 +33,7 @@ export function useQuickAdd(workspaceId: string, open: boolean): UseQuickAddRetu
   // Lazy-load history on first open; reset the input each time it opens.
   useEffect(() => {
     if (!open) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- existing reset-on-open pattern
     setInput("");
     setOverrideCategory(null);
     if (hasLoaded) return;
@@ -80,7 +82,15 @@ export function useQuickAdd(workspaceId: string, open: boolean): UseQuickAddRetu
         updatedAt: now,
       };
       await createTransaction(tx);
-      await notifyBudgetThreshold(workspaceId, tx, transactions, categories);
+      // A transaction parsed from Quick Add text is saved.
+      trackEvent("Quick Add transaction saved", {
+        transaction_type: tx.type,
+        amount: tx.amount,
+        category_name: effectiveCategory.name,
+        category_overridden: overrideCategory !== null,
+        has_description: parsed.description.length > 0,
+      });
+      await notifyBudgetThreshold(workspaceId, tx, transactions, categories, "quick_add");
       // Keep local history fresh so the next entry's inference sees this one.
       setTransactions((prev) => [tx, ...prev]);
       setInput("");
