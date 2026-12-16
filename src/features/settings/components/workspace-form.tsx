@@ -107,7 +107,7 @@ export function WorkspaceForm() {
         </Select>
       </div>
 
-      <Button type="submit" disabled={isSubmitting || !isDirty} className="self-start">
+      <Button data-novus-id="settings-save-workspace-settings" type="submit" disabled={isSubmitting || !isDirty} className="self-start">
         {isSubmitting && <Loader2 data-icon="inline-start" className="animate-spin" />}
         Save changes
       </Button>

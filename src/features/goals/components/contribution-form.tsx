@@ -70,10 +70,10 @@ export function ContributionFormDialog({ goal, onSubmit, onCancel }: Contributio
           </div>
 
           <div className="flex justify-end gap-2">
-            <Button type="button" variant="outline" onClick={onCancel}>
+            <Button data-novus-id="goals-cancel-contribution" type="button" variant="outline" onClick={onCancel}>
               Cancel
             </Button>
-            <Button type="submit" disabled={isSubmitting}>
+            <Button data-novus-id="goals-submit-add-contribution" type="submit" disabled={isSubmitting}>
               {isSubmitting && <Loader2 data-icon="inline-start" className="animate-spin" />}
               Add contribution
             </Button>

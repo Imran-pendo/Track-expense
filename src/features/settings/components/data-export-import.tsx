@@ -155,7 +155,7 @@ export function DataExportImport() {
             included in backups.
           </p>
           <div className="flex flex-wrap gap-2">
-            <Button variant="outline" onClick={handleExportJSON} disabled={isExporting}>
+            <Button data-novus-id="settings-export-data-as-json" variant="outline" onClick={handleExportJSON} disabled={isExporting}>
               {isExporting ? (
                 <Loader2 data-icon="inline-start" className="animate-spin" />
               ) : (
@@ -163,7 +163,7 @@ export function DataExportImport() {
               )}
               Export JSON
             </Button>
-            <Button variant="outline" onClick={handleExportCSV} disabled={isExporting}>
+            <Button data-novus-id="settings-export-transactions-as-csv" variant="outline" onClick={handleExportCSV} disabled={isExporting}>
               {isExporting ? (
                 <Loader2 data-icon="inline-start" className="animate-spin" />
               ) : (
@@ -187,7 +187,7 @@ export function DataExportImport() {
             className="hidden"
             id="import-file"
           />
-          <Button
+          <Button data-novus-id="settings-import-data-from-json"
             variant="outline"
             onClick={() => fileInputRef.current?.click()}
             disabled={isImporting}

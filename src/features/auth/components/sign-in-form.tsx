@@ -64,7 +64,7 @@ export function SignInForm({ onSubmit }: SignInFormProps) {
         )}
       </div>
 
-      <Button type="submit" className="w-full" disabled={isSubmitting}>
+      <Button data-novus-id="sign-in-submit-sign-in" type="submit" className="w-full" disabled={isSubmitting}>
         {isSubmitting && <Loader2 data-icon="inline-start" className="animate-spin" />}
         Sign in
       </Button>

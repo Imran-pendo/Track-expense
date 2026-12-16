@@ -69,7 +69,7 @@ function BudgetRowForm({ category, currentLimit, currency, locale, onSave, onCle
         )}
       </div>
       <div className="flex items-center gap-1.5 shrink-0">
-        <Input
+        <Input data-novus-id="settings-enter-monthly-budget-for-a-category"
           type="number"
           step="0.01"
           min="0.01"
@@ -79,11 +79,11 @@ function BudgetRowForm({ category, currentLimit, currency, locale, onSave, onCle
           className="w-28 h-8 font-mono text-sm"
           aria-label={`Monthly budget for ${category.name}`}
         />
-        <Button size="sm" variant="outline" className="h-8" onClick={handleSave} disabled={isSaving || !isDirty || !isValid}>
+        <Button data-novus-id="settings-set-category-budget" size="sm" variant="outline" className="h-8" onClick={handleSave} disabled={isSaving || !isDirty || !isValid}>
           {isSaving ? <Loader2 className="size-3 animate-spin" /> : "Set"}
         </Button>
         {onClear && (
-          <Button
+          <Button data-novus-id="settings-clear-category-budget"
             size="icon"
             variant="ghost"
             className="size-8 text-destructive hover:text-destructive"
